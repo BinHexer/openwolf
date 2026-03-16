@@ -1,0 +1,87 @@
+name: release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: release-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Require tag commit on main
+        run: |
+          git fetch --no-tags --depth=200 origin main
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" "origin/main"; then
+            echo "::error::Tag commit $GITHUB_SHA is not reachable from origin/main. Refusing publish."
+            exit 1
+          fi
+
+      - name: Require publish token for @hxr scope
+        env:
+          GH_PACKAGES_PUBLISH_TOKEN: ${{ secrets.GH_PACKAGES_PUBLISH_TOKEN }}
+        run: |
+          if [ -z "${GH_PACKAGES_PUBLISH_TOKEN}" ]; then
+            echo "::error::Missing GH_PACKAGES_PUBLISH_TOKEN secret (PAT with write:packages for @hxr scope)."
+            exit 1
+          fi
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.23.0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --prefer-offline
+
+      - name: Fast release smoke tests
+        run: >
+          pnpm -s vitest run
+          src/core/proactive.test.ts
+          src/core/config.platform.test.ts
+          src/core/config.security.test.ts
+          src/core/runtime-facts.test.ts
+          src/core/status.test.ts
+          src/core/subagents/registry.test.ts
+          src/core/security/owner-display.test.ts
+          src/skills/browser/index.test.ts
+          src/discord/bot.test.ts
+          src/discord/commands.test.ts
+          src/telegram/draft-stream.test.ts
+
+      - name: Build
+        run: pnpm build
+
+      - name: Release checks
+        run: pnpm release:check
+
+      - name: Configure npm auth
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GH_PACKAGES_PUBLISH_TOKEN }}
+        run: |
+          echo "@hxr:registry=https://npm.pkg.github.com" > ~/.npmrc
+          echo "//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}" >> ~/.npmrc
+          echo "always-auth=true" >> ~/.npmrc
+
+      - name: Publish package
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GH_PACKAGES_PUBLISH_TOKEN }}
+        run: npm publish --registry=https://npm.pkg.github.com

@@ -1,0 +1,11 @@
+[Unit]
+Description=Run OpenWolf scheduled update checks
+
+[Timer]
+OnCalendar=hourly
+RandomizedDelaySec=5m
+Persistent=true
+Unit=openwolf-update.service
+
+[Install]
+WantedBy=timers.target

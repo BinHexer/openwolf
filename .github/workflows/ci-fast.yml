@@ -1,0 +1,80 @@
+name: ci-fast
+
+on:
+  pull_request:
+    types:
+      - opened
+      - synchronize
+      - reopened
+      - ready_for_review
+    paths:
+      - "src/**"
+      - "scripts/**"
+      - "test/**"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "tsconfig*.json"
+      - "vitest.config.ts"
+      - ".github/workflows/ci-fast.yml"
+      - ".github/workflows/release.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "src/**"
+      - "scripts/**"
+      - "test/**"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "tsconfig*.json"
+      - "vitest.config.ts"
+      - ".github/workflows/ci-fast.yml"
+      - ".github/workflows/release.yml"
+
+concurrency:
+  group: ci-fast-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  quick-check:
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.23.0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --prefer-offline
+
+      - name: Typecheck
+        run: pnpm -s typecheck
+
+      - name: Fast parity/security tests
+        run: >
+          pnpm -s vitest run
+          src/core/proactive.test.ts
+          src/core/config.platform.test.ts
+          src/core/config.security.test.ts
+          src/core/runtime-facts.test.ts
+          src/core/status.test.ts
+          src/core/subagents/registry.test.ts
+          src/core/security/owner-display.test.ts
+          src/skills/browser/index.test.ts
+          src/discord/bot.test.ts
+          src/discord/commands.test.ts
+          src/telegram/draft-stream.test.ts

@@ -1,0 +1,24 @@
+[Unit]
+Description=OpenWolf autonomous safe-staged updater
+After=network-online.target openwolf.service
+Wants=network-online.target
+ConditionPathExists=/var/lib/openwolf/.local/bin/openwolf
+ConditionPathExists=/etc/openwolf/config.json
+ConditionPathExists=/var/lib/openwolf/scripts/openwolf-auto-update.sh
+
+[Service]
+Type=oneshot
+User=root
+Group=root
+WorkingDirectory=/var/lib/openwolf
+EnvironmentFile=-/etc/openwolf/openwolf.env
+Environment=PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+ExecStart=/usr/bin/env bash /var/lib/openwolf/scripts/openwolf-auto-update.sh
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+ReadWritePaths=/var/lib/openwolf /var/log/openwolf /etc/openwolf
+
+[Install]
+WantedBy=multi-user.target

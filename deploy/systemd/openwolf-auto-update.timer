@@ -1,0 +1,11 @@
+[Unit]
+Description=Run OpenWolf autonomous safe-staged updater hourly
+
+[Timer]
+OnCalendar=hourly
+RandomizedDelaySec=5m
+Persistent=true
+Unit=openwolf-auto-update.service
+
+[Install]
+WantedBy=timers.target

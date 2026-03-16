@@ -1,0 +1,37 @@
+[Unit]
+Description=OpenWolf service (serve mode)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=openwolf
+Group=openwolf
+WorkingDirectory=/var/lib/openwolf
+EnvironmentFile=-/etc/openwolf/openwolf.env
+Environment=PATH=/var/lib/openwolf/.local/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=/var/lib/openwolf/.local/bin/openwolf --config /etc/openwolf/config.json serve
+Restart=always
+RestartSec=5
+TimeoutStartSec=30
+TimeoutStopSec=45
+KillSignal=SIGTERM
+
+# Basic hardening.
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectControlGroups=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectSystem=full
+ProtectHome=true
+UMask=0077
+
+# OpenWolf write locations.
+ReadWritePaths=/var/lib/openwolf /var/log/openwolf /etc/openwolf
+
+LimitNOFILE=65535
+
+[Install]
+WantedBy=multi-user.target
