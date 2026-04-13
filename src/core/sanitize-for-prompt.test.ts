@@ -13,7 +13,7 @@ describe("sanitizeForPromptLiteral", () => {
   });
 
   it("keeps normal printable text", () => {
-    const value = "/Users/dev/workspace";
+    const value = "/home/dev/workspace";
     expect(sanitizeForPromptLiteral(value)).toBe(value);
   });
 });

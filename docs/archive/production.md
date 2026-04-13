@@ -1,8 +1,8 @@
 # OpenWolf Production Deployment
 
-This runbook uses `systemd` and a private npm package install as the default production path.
+This runbook uses `systemd` and a public npm package install as the default production path.
 
-- Primary deployment mode: private npm package (`@hxr/openwolf`) installed into a service-user prefix.
+- Primary deployment mode: public npm package (`@hxr/openwolf`) installed into a service-user prefix.
 - Fallback deployment mode: git checkout + local build (documented near the end).
 
 ## 1) Prerequisites
@@ -22,16 +22,15 @@ sudo chown -R openwolf:openwolf /var/lib/openwolf /var/log/openwolf
 sudo chmod 750 /etc/openwolf
 ```
 
-## 3) Configure npm auth for private registry (per VPS)
+## 3) Optional npm auth for private mirrors
 
-Use a dedicated read token per VPS. Do not share one token across all hosts.
+Public npm installs do not need auth. If you deploy through an authenticated mirror, use a dedicated read token per host and do not share one token across all hosts.
 
-Create `/var/lib/openwolf/.npmrc` (owned by `openwolf`, mode `600`):
+For public npm, this file can be omitted. For authenticated mirrors, create `/var/lib/openwolf/.npmrc` (owned by `openwolf`, mode `600`):
 
 ```ini
-@hxr:registry=https://npm.pkg.github.com
-//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}
-always-auth=true
+registry=https://registry.npmjs.org/
+# Optional private mirror only: configure npm auth syntax for your mirror.
 ```
 
 ```bash
@@ -44,7 +43,6 @@ sudo chmod 600 /var/lib/openwolf/.npmrc
 ```bash
 sudo -u openwolf npm install -g \
   --prefix /var/lib/openwolf/.local \
-  --registry https://npm.pkg.github.com \
   @hxr/openwolf@latest
 ```
 
@@ -84,7 +82,7 @@ Recommended production fields:
     "channel": "stable",
     "allowPrerelease": false,
     "npmPrefix": "/var/lib/openwolf/.local",
-    "registry": "https://npm.pkg.github.com",
+    "registry": "https://registry.npmjs.org",
     "auto": {
       "enabled": false,
       "schedule": "hourly"
@@ -132,8 +130,8 @@ Create `/etc/openwolf/openwolf.env` from `deploy/systemd/openwolf.env.example`, 
 ```bash
 sudo install -o openwolf -g openwolf -m 600 deploy/systemd/openwolf.env.example /etc/openwolf/openwolf.env
 sudoedit /etc/openwolf/openwolf.env
-# Required per VPS:
-# NODE_AUTH_TOKEN=<READ_ONLY_PACKAGE_TOKEN_FOR_THIS_VPS>
+# Optional only when using an authenticated package mirror:
+# NODE_AUTH_TOKEN=<READ_ONLY_PACKAGE_TOKEN_FOR_THIS_HOST>
 # Autonomous updater defaults:
 # OPENWOLF_AUTO_UPDATE_CHANNEL=stable
 # OPENWOLF_AUTO_UPDATE_GATE_TIMEOUT_SEC=90
@@ -250,7 +248,7 @@ Canary rollout guidance:
 
 ## 11) Fallback: git-based deployment
 
-If private npm is unavailable:
+If npm package install is unavailable:
 
 ```bash
 sudo mkdir -p /opt/openwolf
@@ -292,7 +290,7 @@ sudo systemctl enable --now cloudflared
 
 3. Configure Telegram webhook in `/etc/openwolf/config.json` and restart service.
 
-## Private MacBook access (recommended)
+## Operator laptop access (recommended)
 
 Use Tailscale SSH forwarding and keep `controlServer.allowCidrs` loopback-only.
 

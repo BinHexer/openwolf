@@ -1,11 +1,11 @@
-# OpenWolf Fleet Contract for OpenWolf-Bots
+# OpenWolf Fleet Contract for External Controllers
 
-This document defines the operational contract for running OpenWolf across multiple VPS nodes managed by `openwolf-bots`.
+This document defines the operational contract for running OpenWolf across multiple VPS nodes managed by an external fleet controller.
 
 ## Scope
 
 - OpenWolf nodes are independent runtimes.
-- `openwolf-bots` is the central controller for inventory, provisioning, staged rollout, and rollback.
+- The external controller owns inventory, provisioning, staged rollout, and rollback.
 - OpenWolf control RPC is used for observability and dispatch.
 - Package/service lifecycle remains SSH-driven by default.
 

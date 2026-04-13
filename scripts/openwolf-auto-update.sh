@@ -457,10 +457,7 @@ main() {
   log "Auto-update start (channel=${OPENWOLF_AUTO_UPDATE_CHANNEL})."
 
   if [[ -z "${NODE_AUTH_TOKEN:-}" ]]; then
-    RESULT="failed_prereq"
-    LAST_ERROR="NODE_AUTH_TOKEN is required for private npm update checks/installs"
-    log_error "$LAST_ERROR"
-    finalize_and_exit 1
+    log "NODE_AUTH_TOKEN is not set; continuing because public npm registries do not require auth."
   fi
 
   check_output="$(run_openwolf_as_user update --check --json --non-interactive --channel "$OPENWOLF_AUTO_UPDATE_CHANNEL" 2>&1)"

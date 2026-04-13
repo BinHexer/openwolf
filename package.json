@@ -1,7 +1,7 @@
 {
   "name": "@hxr/openwolf",
   "version": "0.1.2",
-  "description": "OpenWolf - minimal agent core + CLI + Telegram/WhatsApp (pi-agent-core)",
+  "description": "OpenWolf - open-source local-first AI assistant runtime",
   "license": "MIT",
   "type": "module",
   "main": "dist/index.js",
@@ -15,8 +15,8 @@
     "dist"
   ],
   "publishConfig": {
-    "registry": "https://npm.pkg.github.com",
-    "access": "restricted"
+    "registry": "https://registry.npmjs.org",
+    "access": "public"
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
@@ -25,7 +25,9 @@
     "test:watch": "vitest",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "pack:dry-run": "npm pack --dry-run",
-    "release:check": "node scripts/release-check.mjs"
+    "release:check": "node scripts/release-check.mjs",
+    "public:safety": "node scripts/public-safety-check.mjs",
+    "check": "pnpm typecheck && pnpm test && pnpm build && pnpm public:safety && pnpm release:check"
   },
   "dependencies": {
     "@fal-ai/client": "^1.6.3",
@@ -60,5 +62,24 @@
   "engines": {
     "node": ">=22"
   },
-  "packageManager": "pnpm@10.23.0"
+  "packageManager": "pnpm@10.23.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BinHexer/openwolf.git"
+  },
+  "bugs": {
+    "url": "https://github.com/BinHexer/openwolf/issues"
+  },
+  "homepage": "https://github.com/BinHexer/openwolf#readme",
+  "keywords": [
+    "ai",
+    "agent",
+    "assistant",
+    "openwolf",
+    "openclaw",
+    "telegram",
+    "whatsapp",
+    "local-first",
+    "cli"
+  ]
 }

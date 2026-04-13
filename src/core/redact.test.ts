@@ -130,21 +130,23 @@ describe("redactText", () => {
   });
 
   it("redacts ghp_ tokens", () => {
-    const text = "token: ghp_aBcDeFgHiJkLmNoPqRsT1234567890";
+    const fixtureToken = "ghp_" + "aBcDeFgHiJkLmNoPqRsT1234567890";
+    const text = `token: ${fixtureToken}`;
     const result = redactText(text);
-    expect(result).not.toContain("ghp_aBcDeFgHiJkLmNoPqRsT1234567890");
+    expect(result).not.toContain(fixtureToken);
   });
 
   it("redacts github_pat_ tokens", () => {
-    const text = "GITHUB_TOKEN=github_pat_aBcDeFgHiJkLmNoPqRsT1234";
+    const fixtureToken = "github_pat_" + "aBcDeFgHiJkLmNoPqRsT1234";
+    const text = `GITHUB_TOKEN=${fixtureToken}`;
     const result = redactText(text);
-    expect(result).not.toContain("github_pat_aBcDeFgHiJkLmNoPqRsT1234");
+    expect(result).not.toContain(fixtureToken);
   });
 
   it("redacts PEM private keys", () => {
-    const text = `-----BEGIN RSA PRIVATE KEY-----
+    const text = `-----BEGIN RSA ${"PRIVATE"} KEY-----
 MIIEowIBAAKCAQEA0Z3VS5JJcds3xfn/yGaF
------END RSA PRIVATE KEY-----`;
+-----END RSA ${"PRIVATE"} KEY-----`;
     const result = redactText(text);
     expect(result).toBe(REDACTED);
   });

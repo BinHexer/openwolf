@@ -175,7 +175,7 @@ Die folgende Konfiguration zeigt:
     "channel": "stable",
     "allowPrerelease": false,
     "npmPrefix": "/var/lib/openwolf/.local",
-    "registry": "https://npm.pkg.github.com",
+    "registry": "https://registry.npmjs.org",
     "auto": { "enabled": false }
   }
 }

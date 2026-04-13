@@ -11,10 +11,18 @@ on:
       - "src/**"
       - "scripts/**"
       - "test/**"
+      - "docs/**"
+      - "README.md"
+      - "CONTRIBUTING.md"
+      - "SECURITY.md"
+      - "CHANGELOG.md"
+      - "CODE_OF_CONDUCT.md"
+      - "LICENSE"
       - "package.json"
       - "pnpm-lock.yaml"
       - "tsconfig*.json"
       - "vitest.config.ts"
+      - ".npmrc.example"
       - ".github/workflows/ci-fast.yml"
       - ".github/workflows/release.yml"
   push:
@@ -24,10 +32,18 @@ on:
       - "src/**"
       - "scripts/**"
       - "test/**"
+      - "docs/**"
+      - "README.md"
+      - "CONTRIBUTING.md"
+      - "SECURITY.md"
+      - "CHANGELOG.md"
+      - "CODE_OF_CONDUCT.md"
+      - "LICENSE"
       - "package.json"
       - "pnpm-lock.yaml"
       - "tsconfig*.json"
       - "vitest.config.ts"
+      - ".npmrc.example"
       - ".github/workflows/ci-fast.yml"
       - ".github/workflows/release.yml"
 
@@ -42,7 +58,7 @@ jobs:
   quick-check:
     if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -64,17 +80,11 @@ jobs:
       - name: Typecheck
         run: pnpm -s typecheck
 
-      - name: Fast parity/security tests
-        run: >
-          pnpm -s vitest run
-          src/core/proactive.test.ts
-          src/core/config.platform.test.ts
-          src/core/config.security.test.ts
-          src/core/runtime-facts.test.ts
-          src/core/status.test.ts
-          src/core/subagents/registry.test.ts
-          src/core/security/owner-display.test.ts
-          src/skills/browser/index.test.ts
-          src/discord/bot.test.ts
-          src/discord/commands.test.ts
-          src/telegram/draft-stream.test.ts
+      - name: Test
+        run: pnpm -s test
+
+      - name: Build
+        run: pnpm -s build
+
+      - name: Public safety check
+        run: pnpm -s public:safety

@@ -1,3 +1,4 @@
-@hxr:registry=https://npm.pkg.github.com
-//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}
-always-auth=true
+# Optional local npm configuration for contributors.
+# Public installs should not need authentication.
+# Maintainers publishing via CI should use the NPM_TOKEN GitHub Actions secret.
+registry=https://registry.npmjs.org/

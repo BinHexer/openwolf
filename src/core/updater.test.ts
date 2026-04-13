@@ -64,7 +64,7 @@ describe("updater", () => {
       packageName: "@hxr/openwolf",
       targetVersion: "1.2.3",
       npmPrefix: "/var/lib/openwolf/.local",
-      registry: "https://npm.pkg.github.com",
+      registry: "https://registry.example.test",
     });
 
     expect(built.args).toEqual([
@@ -73,7 +73,7 @@ describe("updater", () => {
       "--prefix",
       "/var/lib/openwolf/.local",
       "--registry",
-      "https://npm.pkg.github.com",
+      "https://registry.example.test",
       "@hxr/openwolf@1.2.3",
     ]);
     expect(built.command).toContain("npm install -g");

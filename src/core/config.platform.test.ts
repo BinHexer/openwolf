@@ -167,7 +167,7 @@ describe("platform config validation", () => {
         channel: "stable",
         allowPrerelease: false,
         npmPrefix: "/var/lib/openwolf/.local",
-        registry: "https://npm.pkg.github.com",
+        registry: "https://registry.npmjs.org",
         auto: {
           enabled: true,
           schedule: "hourly",

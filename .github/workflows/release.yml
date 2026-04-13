@@ -7,7 +7,7 @@ on:
 
 permissions:
   contents: read
-  packages: write
+  id-token: write
 
 concurrency:
   group: release-${{ github.workflow }}-${{ github.ref }}
@@ -16,7 +16,7 @@ concurrency:
 jobs:
   publish:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -29,12 +29,12 @@ jobs:
             exit 1
           fi
 
-      - name: Require publish token for @hxr scope
+      - name: Require npm publish token
         env:
-          GH_PACKAGES_PUBLISH_TOKEN: ${{ secrets.GH_PACKAGES_PUBLISH_TOKEN }}
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
-          if [ -z "${GH_PACKAGES_PUBLISH_TOKEN}" ]; then
-            echo "::error::Missing GH_PACKAGES_PUBLISH_TOKEN secret (PAT with write:packages for @hxr scope)."
+          if [ -z "${NPM_TOKEN}" ]; then
+            echo "::error::Missing NPM_TOKEN secret for public npm publishing."
             exit 1
           fi
 
@@ -48,40 +48,27 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
+          registry-url: https://registry.npmjs.org
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --prefer-offline
 
-      - name: Fast release smoke tests
-        run: >
-          pnpm -s vitest run
-          src/core/proactive.test.ts
-          src/core/config.platform.test.ts
-          src/core/config.security.test.ts
-          src/core/runtime-facts.test.ts
-          src/core/status.test.ts
-          src/core/subagents/registry.test.ts
-          src/core/security/owner-display.test.ts
-          src/skills/browser/index.test.ts
-          src/discord/bot.test.ts
-          src/discord/commands.test.ts
-          src/telegram/draft-stream.test.ts
+      - name: Typecheck
+        run: pnpm -s typecheck
+
+      - name: Test
+        run: pnpm -s test
 
       - name: Build
-        run: pnpm build
+        run: pnpm -s build
+
+      - name: Public safety check
+        run: pnpm -s public:safety
 
       - name: Release checks
-        run: pnpm release:check
-
-      - name: Configure npm auth
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.GH_PACKAGES_PUBLISH_TOKEN }}
-        run: |
-          echo "@hxr:registry=https://npm.pkg.github.com" > ~/.npmrc
-          echo "//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}" >> ~/.npmrc
-          echo "always-auth=true" >> ~/.npmrc
+        run: pnpm -s release:check
 
       - name: Publish package
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.GH_PACKAGES_PUBLISH_TOKEN }}
-        run: npm publish --registry=https://npm.pkg.github.com
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: npm publish --provenance --access public

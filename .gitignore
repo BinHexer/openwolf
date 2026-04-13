@@ -1,6 +1,8 @@
 node_modules/
 dist/
 .env
+.env.*
+!.env.example
 *.log
 .DS_Store
 coverage/
@@ -8,3 +10,8 @@ tmp/
 .claude/
 *.tsbuildinfo
 .npmrc
+*.pem
+*.key
+*.p12
+*.pfx
+*.mobileprovision

@@ -1,6 +1,6 @@
 # OpenWolf Agent Notes (for Codex)
 
-Scope: compare local OpenWolf behavior against `/Users/devgoat/Dev/hxr/openwolf/openwolf` and keep changes compact.
+Scope: compare local OpenWolf behavior against this repository and keep changes compact.
 
 ## Current capabilities (implemented)
 
@@ -8,7 +8,7 @@ Scope: compare local OpenWolf behavior against `/Users/devgoat/Dev/hxr/openwolf/
 - Operator delivery/runtime controls:
   - `deliver` (proactive send with channel fallback)
   - `subagent list|focus` (child-session navigation)
-- Messaging stack: Telegram / WhatsApp / Discord / Gmail / Lettermint / Microsoft Teams.
+- Messaging stack: Telegram / WhatsApp / Slack / Discord / Gmail / Lettermint / Microsoft Teams.
 - Conversation runtime: `agent`, `team`, `session`, `heartbeat`, and centralized slash-command registry.
 - Deterministic identity runtime:
   - explicit `agentId`/`teamId` binding in `runPrompt`

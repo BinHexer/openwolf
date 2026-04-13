@@ -19,14 +19,31 @@ const pkg = JSON.parse(fs.readFileSync(packageJsonPath, "utf8"));
 if (typeof pkg.name !== "string" || !pkg.name.trim()) {
   fail("package.json name must be set");
 }
-if (!pkg.name.startsWith("@")) {
-  fail("package name must be scoped for private registry publishing");
-}
 if (typeof pkg.version !== "string" || !pkg.version.trim()) {
   fail("package.json version must be set");
 }
+if (pkg.license !== "MIT") {
+  fail("package.json license must be MIT");
+}
+for (const requiredFile of ["LICENSE", "README.md", "SECURITY.md", "CONTRIBUTING.md", "CHANGELOG.md"]) {
+  if (!fs.existsSync(path.join(repoRoot, requiredFile))) {
+    fail(`required public release file missing: ${requiredFile}`);
+  }
+}
 if (!Array.isArray(pkg.files) || !pkg.files.includes("dist")) {
-  fail("package.json files must include \"dist\"");
+  fail('package.json files must include "dist"');
+}
+if (pkg.publishConfig?.access === "restricted") {
+  fail("package.json publishConfig.access must not be restricted for public release");
+}
+if (String(pkg.publishConfig?.registry ?? "").includes("npm.pkg.github.com")) {
+  fail("package.json publishConfig.registry must not target GitHub Packages for public release");
+}
+if (!pkg.repository?.url || !String(pkg.repository.url).includes("github.com/BinHexer/openwolf")) {
+  fail("package.json repository.url must point at the public OpenWolf repository");
+}
+if (!pkg.bugs?.url || !pkg.homepage) {
+  fail("package.json must include bugs.url and homepage for public release");
 }
 
 let dryRun;
@@ -53,8 +70,7 @@ const packagedFiles = new Set(
     : [],
 );
 
-const required = ["dist/bin/openwolf.js", "dist/index.js", "package.json"];
-for (const requiredFile of required) {
+for (const requiredFile of ["dist/bin/openwolf.js", "dist/index.js", "package.json", "README.md", "LICENSE"]) {
   if (!packagedFiles.has(requiredFile)) {
     fail(`pack artifact missing required file: ${requiredFile}`);
   }
